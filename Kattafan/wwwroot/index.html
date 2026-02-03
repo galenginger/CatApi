@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cat API Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .api-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .api-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        input, select, button {
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        input, select {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .result pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            color: #333;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+
+        .cat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .cat-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .cat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .cat-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .cat-info {
+            padding: 15px;
+        }
+
+        .cat-info h3 {
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .cat-info p {
+            color: #666;
+            font-size: 14px;
+            margin: 3px 0;
+        }
+
+        .error {
+            color: #dc3545;
+            background: #f8d7da;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .success {
+            color: #155724;
+            background: #d4edda;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #c3e6cb;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-weight: bold;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐱 Cat API Test Interface</h1>
+
+        <!-- Get Random Cat -->
+        <div class="api-section">
+            <h2>GET Random Cat</h2>
+            <div class="controls">
+                <button onclick="getRandomCat()">Hämta slumpmässig katt</button>
+            </div>
+            <div id="randomCatResult" class="result"></div>
+        </div>
+
+        <!-- Get Multiple Random Cats -->
+        <div class="api-section">
+            <h2>GET Multiple Random Cats</h2>
+            <div class="controls">
+                <input type="number" id="randomCount" placeholder="Antal katter" value="3" min="1">
+                <button onclick="getRandomCats()">Hämta flera katter</button>
+            </div>
+            <div id="randomCatsResult" class="result"></div>
+        </div>
+
+        <!-- Get All Cats -->
+        <div class="api-section">
+            <h2>GET All Cats</h2>
+            <div class="controls">
+                <button onclick="getAllCats()">Hämta alla katter</button>
+            </div>
+            <div id="allCatsResult" class="result"></div>
+        </div>
+
+        <!-- Get Cat by ID -->
+        <div class="api-section">
+            <h2>GET Cat by ID</h2>
+            <div class="controls">
+                <input type="number" id="catId" placeholder="Katt ID" min="1">
+                <button onclick="getCatById()">Hämta katt</button>
+            </div>
+            <div id="catByIdResult" class="result"></div>
+        </div>
+
+        <!-- Get Cats by Breed -->
+        <div class="api-section">
+            <h2>GET Cats by Breed</h2>
+            <div class="controls">
+                <input type="text" id="breedName" placeholder="Ras (t.ex. Persian)">
+                <button onclick="getCatsByBreed()">Sök efter ras</button>
+            </div>
+            <div id="catsByBreedResult" class="result"></div>
+        </div>
+
+        <!-- Create New Cat -->
+        <div class="api-section">
+            <h2>POST Create New Cat</h2>
+            <div class="controls">
+                <input type="text" id="newCatName" placeholder="Namn">
+                <input type="text" id="newCatBreed" placeholder="Ras">
+                <input type="url" id="newCatImageUrl" placeholder="Bild URL">
+                <button onclick="createCat()">Skapa katt</button>
+            </div>
+            <div id="createCatResult" class="result"></div>
+        </div>
+
+        <!-- Update Cat -->
+        <div class="api-section">
+            <h2>PUT Update Cat</h2>
+            <div class="controls">
+                <input type="number" id="updateCatId" placeholder="Katt ID" min="1">
+                <input type="text" id="updateCatName" placeholder="Nytt namn">
+                <input type="text" id="updateCatBreed" placeholder="Ny ras">
+                <input type="url" id="updateCatImageUrl" placeholder="Ny bild URL">
+                <button onclick="updateCat()">Uppdatera katt</button>
+            </div>
+            <div id="updateCatResult" class="result"></div>
+        </div>
+
+        <!-- Delete Cat -->
+        <div class="api-section">
+            <h2>DELETE Cat</h2>
+            <div class="controls">
+                <input type="number" id="deleteCatId" placeholder="Katt ID" min="1">
+                <button onclick="deleteCat()" style="background: #dc3545;">Ta bort katt</button>
+            </div>
+            <div id="deleteCatResult" class="result"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/cat';
+
+        // Helper function to display results
+        function displayResult(elementId, data, isError = false) {
+            const element = document.getElementById(elementId);
+            if (isError) {
+                element.innerHTML = `<div class="error">${data}</div>`;
+            } else if (typeof data === 'string') {
+                element.innerHTML = `<div class="success">${data}</div>`;
+            } else if (Array.isArray(data)) {
+                element.innerHTML = renderCatCards(data);
+            } else {
+                element.innerHTML = renderCatCards([data]);
+            }
+        }
+
+        function displayLoading(elementId) {
+            document.getElementById(elementId).innerHTML = '<div class="loading">Laddar...</div>';
+        }
+
+        function renderCatCards(cats) {
+            if (!cats || cats.length === 0) {
+                return '<p>Inga katter att visa</p>';
+            }
+
+            const cards = cats.map(cat => `
+                <div class="cat-card">
+                    <img src="${cat.imageUrl}" alt="${cat.name}" onerror="this.src='https://via.placeholder.com/250x200?text=No+Image'">
+                    <div class="cat-info">
+                        <h3>${cat.name}</h3>
+                        <p><strong>ID:</strong> ${cat.id}</p>
+                        <p><strong>Ras:</strong> ${cat.breed}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            return `<div class="cat-grid">${cards}</div>`;
+        }
+
+        // API Functions
+        async function getRandomCat() {
+            const resultId = 'randomCatResult';
+            displayLoading(resultId);
+            try {
+                const response = await fetch(`${API_BASE}/random`);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const data = await response.json();
+                displayResult(resultId, data);
+            } catch (error) {
+                displayResult(resultId, `Fel: ${error.message}`, true);
+            }
+        }
+
+        async function getRandomCats() {
+            const count = document.getElementById('randomCount').value;
+            const resultId = 'randomCatsResult';
+            if (!count || count <= 0) {
+                displayResult(resultId, 'Ange ett giltigt antal', true);
+                return;
+            }
+            displayLoading(resultId);
+            try {
+                const response = await fetch(`${API_BASE}/random/${count}`);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const data = await response.json();
+                displayResult(resultId, data);
+            } catch (error) {
+                displayResult(resultId, `Fel: ${error.message}`, true);
+            }
+        }
+
+        async function getAllCats() {
+            const resultId = 'allCatsResult';
+            displayLoading(resultId);
+            try {
+                const response = await fetch(API_BASE);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const data = await response.json();
+                displayResult(resultId, data);
+            } catch (error) {
+                displayResult(resultId, `Fel: ${error.message}`, true);
+            }
+        }
+
+        async function getCatById() {
+            const id = document.getElementById('catId').value;
+            const resultId = 'catByIdResult';
+            if (!id) {
+                displayResult(resultId, 'Ange ett katt ID', true);
+                return;
+            }
+            displayLoading(resultId);
+            try {
+                const response = await fetch(`${API_BASE}/${id}`);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const data = await response.json();
+                displayResult(resultId, data);
+            } catch (error) {
+                displayResult(resultId, `Fel: ${error.message}`, true);
+            }
+        }
+
+        async function getCatsByBreed() {
+            const breed = document.getElementById('breedName').value;
+            const resultId = 'catsByBreedResult';
+            if (!breed) {
+                displayResult(resultId, 'Ange en ras', true);
+                return;
+            }
+            displayLoading(resultId);
+            try {
+                const response = await fetch(`${API_BASE}/breed/${encodeURIComponent(breed)}`);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const data = await response.json();
+                displayResult(resultId, data);
+            } catch (error) {
+                displayResult(resultId, `Fel: ${error.message}`, true);
+            }
+        }
+
+        async function createCat() {
+            const name = document.getElementById('newCatName').value;
+            const breed = document.getElementById('newCatBreed').value;
+            const imageUrl = document.getElementById('newCatImageUrl').value;
+            const resultId = 'createCatResult';
+
+            if (!name || !breed || !imageUrl) {
+                displayResult(resultId, 'Fyll i alla fält', true);
+                return;
+            }
+
+            displayLoading(resultId);
+            try {
+                const response = await fetch(API_BASE, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ name, breed, imageUrl })
+                });
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const data = await response.json();
+                displayResult(resultId, 'Katt skapad! ID: ' + data.id);
+                // Clear inputs
+                document.getElementById('newCatName').value = '';
+                document.getElementById('newCatBreed').value = '';
+                document.getElementById('newCatImageUrl').value = '';
+            } catch (error) {
+                displayResult(resultId, `Fel: ${error.message}`, true);
+            }
+        }
+
+        async function updateCat() {
+            const id = document.getElementById('updateCatId').value;
+            const name = document.getElementById('updateCatName').value;
+            const breed = document.getElementById('updateCatBreed').value;
+            const imageUrl = document.getElementById('updateCatImageUrl').value;
+            const resultId = 'updateCatResult';
+
+            if (!id || !name || !breed || !imageUrl) {
+                displayResult(resultId, 'Fyll i alla fält', true);
+                return;
+            }
+
+            displayLoading(resultId);
+            try {
+                const response = await fetch(`${API_BASE}/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ id: parseInt(id), name, breed, imageUrl })
+                });
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                displayResult(resultId, 'Katt uppdaterad!');
+            } catch (error) {
+                displayResult(resultId, `Fel: ${error.message}`, true);
+            }
+        }
+
+        async function deleteCat() {
+            const id = document.getElementById('deleteCatId').value;
+            const resultId = 'deleteCatResult';
+
+            if (!id) {
+                displayResult(resultId, 'Ange ett katt ID', true);
+                return;
+            }
+
+            if (!confirm(`Är du säker på att du vill ta bort katt med ID ${id}?`)) {
+                return;
+            }
+
+            displayLoading(resultId);
+            try {
+                const response = await fetch(`${API_BASE}/${id}`, {
+                    method: 'DELETE'
+                });
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                displayResult(resultId, 'Katt borttagen!');
+                document.getElementById('deleteCatId').value = '';
+            } catch (error) {
+                displayResult(resultId, `Fel: ${error.message}`, true);
+            }
+        }
+    </script>
+</body>
+</html>
